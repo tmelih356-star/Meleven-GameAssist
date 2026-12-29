@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+.data/
+error.log
+edge_profile/
+*.tmp

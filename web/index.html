@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#050c10" />
+  <title>Meleven GameAssist</title>
+  <link rel="icon" href="/favicon.ico?v=3" />
+  <style>
+    /* ===== MELEVEN GAMEASSIST — FROSTED AQUA CRYSTAL GLASS THEME (MATCHES CONCEPT 3 LOGO!) ===== */
+    :root {
+      --bg: #050c10;
+      --bg-2: #08141a;
+      --card: rgba(11, 24, 30, 0.80);
+      --card-2: rgba(15, 32, 40, 0.78);
+      --accent-rgb: 78, 242, 200;
+      --border: rgba(var(--accent-rgb), 0.14);
+      --border-hi: rgba(var(--accent-rgb), 0.46);
+      --aqua: #4ef2c8;
+      --aqua-2: #98ffe6;
+      --cyan: #22d3ee;
+      --text: #eefcf9;
+      --sec: #94b8b5;
+      --muted: #5a7f80;
+      --danger: #fb7185;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; user-select: none; }
+    input, textarea { user-select: text; }
+    /* Completely remove ugly default browser number arrows! */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; }
+
+    /* Zero white rubber-band / overscroll flash at top or bottom! */
+    html {
+      width: 100%; height: 100%; overflow: hidden;
+      background-color: var(--bg) !important;
+      overscroll-behavior: none !important;
+    }
+    body {
+      width: 100%; height: 100%; overflow: hidden;
+      display: flex; flex-direction: column;
+      overscroll-behavior: none !important;
+      color: var(--text); padding: 10px 12px 0;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 85% 42% at 18% -12%, rgba(var(--accent-rgb), 0.18), transparent 62%),
+        radial-gradient(ellipse 68% 44% at 92% 108%, rgba(var(--accent-rgb), 0.11), transparent 60%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+    }
+    .scroll-body {
+      flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden;
+      overscroll-behavior: contain; padding-bottom: 14px;
+    }
+    .hidden { display: none !important; }
+
+    /* HEADER */
+    .top {
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 12px; border-radius: 17px; margin-bottom: 9px;
+      background: rgba(9, 21, 27, 0.86); backdrop-filter: blur(22px);
+      border: 1px solid rgba(var(--accent-rgb), 0.30);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    }
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .brand img {
+      width: 30px; height: 30px; border-radius: 9px;
+      border: 1px solid rgba(var(--accent-rgb), 0.52);
+      box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.28);
+    }
+    .brand h1 { font-size: 14.5px; font-weight: 900; letter-spacing: -0.25px; }
+    .brand h1 span { color: var(--aqua); }
+    .pill {
+      padding: 4px 10px; border-radius: 999px; font-size: 10px; font-weight: 800; white-space: nowrap;
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.20), rgba(var(--accent-rgb), 0.08));
+      border: 1px solid rgba(var(--accent-rgb), 0.44); color: var(--aqua-2);
+    }
+
+    /* SEGMENTED FROSTED 4-TAB BAR (MAKRO, OTO KABUL, SÜRE, AYARLAR) */
+    .tabs {
+      flex-shrink: 0;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+      padding: 4px; border-radius: 15px; background: rgba(8, 19, 24, 0.86);
+      border: 1px solid var(--border); margin-bottom: 9px;
+    }
+    .tab {
+      padding: 7px 4px; border-radius: 11px; border: 1px solid transparent;
+      background: transparent; color: var(--muted); font-weight: 800; font-size: 11px;
+      cursor: pointer; transition: all 0.18s ease; white-space: nowrap;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active {
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.26), rgba(var(--accent-rgb), 0.10));
+      border-color: rgba(var(--accent-rgb), 0.56); color: var(--aqua-2);
+      box-shadow: 0 4px 14px rgba(var(--accent-rgb), 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    /* GLASS CARDS */
+    .card {
+      background: var(--card); backdrop-filter: blur(20px); border: 1px solid var(--border);
+      border-radius: 18px; padding: 13px; margin-bottom: 10px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(165, 255, 234, 0.08);
+    }
+    .kicker {
+      font-size: 10px; font-weight: 900; letter-spacing: 1px; color: var(--cyan);
+      margin-bottom: 10px; text-transform: uppercase;
+    }
+    .row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 9px; font-size: 12px; font-weight: 700; color: var(--text);
+    }
+
+    /* BUTTONS & CUSTOM SEGMENTED PILLS (ZERO UGLY DROPDOWNS!) */
+    .btn {
+      padding: 8px 11px; border-radius: 11px; border: 1px solid var(--border);
+      background: rgba(152, 255, 230, 0.045); color: var(--text); font-weight: 800; font-size: 11.5px;
+      cursor: pointer; transition: all 0.15s ease; text-align: center;
+    }
+    .btn:hover { border-color: var(--border-hi); color: var(--aqua-2); background: rgba(var(--accent-rgb), 0.12); }
+    .btn:active { transform: scale(0.97); }
+    .btn.primary {
+      background: linear-gradient(135deg, var(--aqua), var(--cyan)); color: #03171a;
+      border-color: rgba(var(--accent-rgb), 0.72);
+      box-shadow: 0 6px 18px rgba(var(--accent-rgb), 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+    .btn.primary:hover { filter: brightness(1.06); color: #03171a; }
+    .btn.danger { background: rgba(251, 113, 133, 0.12); border-color: rgba(251, 113, 133, 0.4); color: #fda4af; }
+
+    .seg-bar { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+    .seg-btn {
+      flex: 1 1 auto; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(6, 15, 20, 0.72); color: var(--sec); font-size: 10.5px; font-weight: 800;
+      cursor: pointer; transition: 0.15s; text-align: center; white-space: nowrap;
+    }
+    .seg-btn.active {
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.26), rgba(var(--accent-rgb), 0.10));
+      border-color: rgba(var(--accent-rgb), 0.58); color: var(--aqua-2);
+    }
+
+    /* INPUTS & CUSTOM RANGE SLIDER */
+    .inp {
+      background: rgba(5, 13, 18, 0.88); border: 1px solid var(--border); border-radius: 11px;
+      padding: 8px 10px; color: var(--text); font-size: 11.5px; outline: none; width: 100%;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .inp:focus { border-color: var(--aqua); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.14); }
+
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 999px;
+      background: rgba(var(--accent-rgb), 0.16); outline: none; cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--aqua-2), var(--aqua)); border: 2px solid #041519;
+      box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.78); cursor: pointer;
+    }
+
+    /* ===== CUSTOM FROSTED GLASS NUMBER STEPPER (NO UGLY BROWSER ARROWS!) ===== */
+    .stepper {
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px;
+      border-radius: 12px; background: rgba(5, 13, 18, 0.9); border: 1px solid var(--border);
+    }
+    .step-btn {
+      width: 28px; height: 26px; border-radius: 8px; border: 1px solid rgba(var(--accent-rgb), 0.28);
+      background: rgba(var(--accent-rgb), 0.11); color: var(--aqua-2); font-size: 15px; font-weight: 900;
+      display: grid; place-items: center; cursor: pointer; transition: 0.14s;
+    }
+    .step-btn:hover { background: rgba(var(--accent-rgb), 0.26); border-color: var(--aqua); }
+    .step-btn:active { transform: scale(0.92); }
+    .step-val {
+      min-width: 48px; text-align: center; font-size: 12.5px; font-weight: 900;
+      color: var(--aqua-2); font-variant-numeric: tabular-nums; background: transparent; border: 0; outline: none;
+    }
+
+    /* VERTICAL WHEEL-STYLE HMS STEPPER FOR CUSTOM TIMERS */
+    .hms-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+    .hms-box {
+      display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 4px;
+      border-radius: 13px; background: rgba(5, 13, 18, 0.88); border: 1px solid var(--border);
+    }
+    .hms-lbl { font-size: 9px; font-weight: 900; letter-spacing: 0.6px; color: var(--muted); text-transform: uppercase; }
+    .hms-ctrl { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 0 3px; }
+    .hms-num { font-size: 16px; font-weight: 900; color: var(--aqua-2); font-variant-numeric: tabular-nums; width: 32px; text-align: center; background: transparent; border: 0; outline: none; }
+
+    /* CUSTOM THEMED FILE UPLOAD BUTTON (REPLACES UGLY "DOSYA SEÇ"!) */
+    .file-zone {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 8px; border-radius: 12px; margin-bottom: 8px;
+      background: rgba(5, 13, 18, 0.86); border: 1px dashed rgba(var(--accent-rgb), 0.36);
+    }
+    .file-pick-btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 9px;
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.22), rgba(var(--accent-rgb), 0.10));
+      border: 1px solid rgba(var(--accent-rgb), 0.46); color: var(--aqua-2);
+      font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .file-pick-btn:hover { background: rgba(var(--accent-rgb), 0.30); }
+    .file-meta { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; justify-content: flex-end; }
+    .file-thumb-mini { width: 24px; height: 24px; border-radius: 6px; object-fit: cover; border: 1px solid var(--aqua); }
+    .file-name { font-size: 10.5px; color: var(--sec); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 120px; }
+
+    /* ===== SLEEK ON/OFF (AÇIK = SOL · KAPALI = SAĞ) SWITCH ===== */
+    input[type="checkbox"] {
+      appearance: none; -webkit-appearance: none; position: relative;
+      width: 74px; height: 26px; border-radius: 999px; flex-shrink: 0; cursor: pointer; outline: none;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.15);
+      transition: background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    input[type="checkbox"]::before {
+      content: "KAPALI"; position: absolute; inset: 0; display: flex; align-items: center;
+      justify-content: flex-start; padding-left: 8px; font-size: 9px; font-weight: 900;
+      letter-spacing: 0.4px; color: var(--muted); transition: all 0.22s ease;
+    }
+    input[type="checkbox"]::after {
+      content: ""; position: absolute; top: 3px; right: 3px; width: 18px; height: 18px; border-radius: 50%;
+      background: #4e6f73; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s ease, box-shadow 0.22s ease;
+    }
+    input[type="checkbox"]:checked {
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.30), rgba(var(--accent-rgb), 0.14));
+      border-color: rgba(var(--accent-rgb), 0.80); box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.28);
+    }
+    input[type="checkbox"]:checked::before { content: "AÇIK"; justify-content: flex-end; padding-left: 0; padding-right: 11px; color: var(--aqua-2); }
+    input[type="checkbox"]:checked::after {
+      background: linear-gradient(135deg, var(--aqua-2), var(--aqua)); box-shadow: 0 0 11px rgba(var(--accent-rgb), 0.85);
+      transform: translateX(-48px);
+    }
+
+    .mac-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      padding: 7px 9px; border-radius: 12px; background: rgba(152, 255, 230, 0.035); border: 1px solid var(--border);
+    }
+    .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+    .timer-big {
+      text-align: center; font-size: 34px; font-weight: 900; letter-spacing: 1px;
+      background: linear-gradient(135deg, var(--aqua-2), var(--aqua)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      font-variant-numeric: tabular-nums; margin: 4px 0 2px;
+    }
+    .ct-item {
+      display: flex; align-items: center; gap: 9px; padding: 8px; border-radius: 13px;
+      background: rgba(var(--accent-rgb), 0.04); border: 1px solid var(--border); margin-bottom: 6px;
+    }
+    .ct-thumb {
+      width: 38px; height: 38px; border-radius: 10px; object-fit: cover; flex-shrink: 0;
+      background: rgba(var(--accent-rgb), 0.12); display: grid; place-items: center; font-size: 18px;
+      border: 1px solid rgba(var(--accent-rgb), 0.36);
+    }
+    .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .status { font-size: 11px; color: var(--aqua-2); min-height: 16px; text-align: center; font-weight: 700; padding: 4px 0; }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-thumb { background: rgba(var(--accent-rgb), 0.28); border-radius: 999px; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand">
+      <img src="/icon-192.png?v=3" alt="GA" />
+      <h1>Meleven <span>GameAssist</span></h1>
+    </div>
+    <span id="livePill" class="pill">Hazır</span>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('macro', this)">⚡ Makro</button>
+    <button class="tab" onclick="switchTab('auto', this)">🎮 Kabul</button>
+    <button class="tab" onclick="switchTab('timer', this)">⏱ Süre</button>
+    <button class="tab" onclick="switchTab('settings', this)">⚙ Ayarlar</button>
+  </div>
+
+  <div class="scroll-body">
+
+  <!-- TAB 1: COMPACT MOUSE MACRO & RAPID-FIRE (F8) -->
+  <section id="pane-macro" class="pane">
+    <div class="card">
+      <div class="kicker">⚡ SERİ TIKLAMA (F8)</div>
+      <div class="row"><span>Seri Tıklama</span><input id="chkRf" type="checkbox" onchange="saveRf()" /></div>
+      <div class="row"><span>F8 Hızlı Kısayol</span><input id="chkRfHotkey" type="checkbox" checked onchange="saveRf()" /></div>
+      <div class="row"><span>Sol Tık (LMB)</span><input id="chkRfLeft" type="checkbox" checked onchange="saveRf()" /></div>
+      <div class="row"><span>Sağ Tık (RMB)</span><input id="chkRfRight" type="checkbox" checked onchange="saveRf()" /></div>
+      <div class="row" style="margin-bottom:5px;"><span>Hız</span><strong id="lblCps" style="color:var(--aqua-2);">18 CPS (55 ms)</strong></div>
+      <input id="rngInterval" type="range" min="20" max="200" value="55" oninput="updateCpsLabel()" onchange="saveRf()" />
+    </div>
+
+    <div class="card">
+      <div class="kicker">🖱️ FARE MAKROLARI</div>
+      <div class="row"><span>Makro Motoru</span><input id="chkMacroOn" type="checkbox" onchange="toggleMacro(this.checked)" /></div>
+      <div class="seg-bar" id="segMacTrig">
+        <button class="seg-btn active" data-v="XButton1" onclick="pickSeg('macTrig', this)">Yan Geri (X1)</button>
+        <button class="seg-btn" data-v="XButton2" onclick="pickSeg('macTrig', this)">Yan İleri (X2)</button>
+        <button class="seg-btn" data-v="MiddleButton" onclick="pickSeg('macTrig', this)">Orta Tuş</button>
+      </div>
+      <div class="seg-bar" id="segMacType">
+        <button class="seg-btn active" data-v="KeySequence" onclick="pickSeg('macType', this)">Sıralı</button>
+        <button class="seg-btn" data-v="KeyboardShortcut" onclick="pickSeg('macType', this)">Kısayol</button>
+        <button class="seg-btn" data-v="RapidFireLeftClick" onclick="pickSeg('macType', this)">3x Tık</button>
+        <button class="seg-btn" data-v="TypeText" onclick="pickSeg('macType', this)">Metin</button>
+        <button class="seg-btn" data-v="MediaControl" onclick="pickSeg('macType', this)">Medya</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-bottom:9px;">
+        <input id="inpMacName" class="inp" placeholder="Makro adı" />
+        <input id="inpMacPayload" class="inp" placeholder="q,w,e" />
+        <button class="btn primary" onclick="addMacro()">+ Ekle</button>
+      </div>
+      <div id="macroList" style="display:flex;flex-direction:column;gap:5px;font-size:11.5px;color:var(--muted);">Henüz makro yok.</div>
+    </div>
+  </section>
+
+  <!-- TAB 2: COMPACT LOL & CS2 AUTO-ACCEPT -->
+  <section id="pane-auto" class="pane hidden">
+    <div class="card">
+      <div class="kicker">🎮 OTOMATİK MAÇ KABUL</div>
+      <div class="row"><span>Oto Kabul Ana Anahtar</span><input id="chkAutoAll" type="checkbox" onchange="saveAuto()" /></div>
+      <div class="row"><span>League of Legends</span><input id="chkAutoLol" type="checkbox" checked onchange="saveAuto()" /></div>
+      <div class="row"><span>Counter-Strike 2</span><input id="chkAutoCs2" type="checkbox" checked onchange="saveAuto()" /></div>
+      <div class="row">
+        <span>Kabul Gecikmesi</span>
+        <div class="stepper">
+          <button class="step-btn" type="button" onclick="stepDelay(-0.5)">−</button>
+          <span id="lblDelay" class="step-val">1.0 sn</span>
+          <button class="step-btn" type="button" onclick="stepDelay(0.5)">+</button>
+        </div>
+      </div>
+      <div id="autoInfo" style="margin-top:8px;padding:9px 11px;border-radius:12px;background:rgba(var(--accent-rgb),0.08);border:1px solid rgba(var(--accent-rgb),0.28);font-size:11.5px;color:var(--aqua-2);">Durum yükleniyor...</div>
+    </div>
+  </section>
+
+  <!-- TAB 3: PASSWORD-PROTECTED SÜRE + CUSTOM NAMED/IMAGE TIMERS -->
+  <section id="pane-timer" class="pane hidden">
+    <div class="card">
+      <div class="kicker">🔒 ŞİFRELİ SÜRE (KİLİTLE / KAPAT)</div>
+      <div id="ltClock" class="timer-big">00:00</div>
+      <div id="ltLabel" style="text-align:center;font-size:11px;color:var(--muted);margin-bottom:9px;">Aktif zamanlayıcı yok</div>
+
+      <div class="seg-bar" id="segLtAct">
+        <button class="seg-btn active" data-v="lock" onclick="pickSeg('ltAct', this)">🔒 Süre Bitince Kilitle</button>
+        <button class="seg-btn" data-v="shutdown" onclick="pickSeg('ltAct', this)">⏻ Süre Bitince PC Kapat</button>
+      </div>
+
+      <div class="row" style="margin-bottom:7px;">
+        <span>Süre (Dakika)</span>
+        <div class="stepper">
+          <button class="step-btn" type="button" onclick="stepLtMins(-5)">−5</button>
+          <button class="step-btn" type="button" onclick="stepLtMins(-1)">−</button>
+          <input id="inpLtMins" class="step-val" type="number" min="1" max="1440" value="30" />
+          <button class="step-btn" type="button" onclick="stepLtMins(1)">+</button>
+          <button class="step-btn" type="button" onclick="stepLtMins(5)">+5</button>
+        </div>
+      </div>
+
+      <div class="grid4" style="margin-bottom:7px;">
+        <button class="btn" onclick="setLtMins(15)">15 dk</button>
+        <button class="btn" onclick="setLtMins(30)">30 dk</button>
+        <button class="btn" onclick="setLtMins(60)">1 sa</button>
+        <button class="btn" onclick="setLtMins(120)">2 sa</button>
+      </div>
+      <input id="inpLtPass" class="inp" type="password" placeholder="Şifre (süre aktifken değişiklik / iptal için zorunlu)" style="margin-bottom:7px;" />
+      <div class="grid2">
+        <button class="btn primary" onclick="startLockTimer()">▶ Başlat / Güncelle</button>
+        <button class="btn danger" onclick="cancelLockTimer()">■ Şifreyle İptal</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="kicker">⏱ ÖZEL SAYAÇLAR (İSİMLİ &amp; RESİMLİ)</div>
+      <input id="inpCtName" class="inp" placeholder="Sayaç adı (örn: Yemek, Mola, Yayın)" style="margin-bottom:7px;" />
+
+      <div class="seg-bar" id="segCtAct">
+        <button class="seg-btn active" data-v="notify" onclick="pickSeg('ctAct', this)">🔔 Bildir</button>
+        <button class="seg-btn" data-v="lock" onclick="pickSeg('ctAct', this)">🔒 Kilitle</button>
+        <button class="seg-btn" data-v="shutdown" onclick="pickSeg('ctAct', this)">⏻ PC Kapat</button>
+      </div>
+
+      <!-- CUSTOM THEMED H : M : S STEPPER (NO UGLY BROWSER ARROWS!) -->
+      <div class="hms-grid">
+        <div class="hms-box">
+          <span class="hms-lbl">Saat</span>
+          <div class="hms-ctrl">
+            <button class="step-btn" type="button" onclick="stepHms('inpCtH', -1, 999)">−</button>
+            <input id="inpCtH" class="hms-num" type="number" min="0" max="999" value="0" />
+            <button class="step-btn" type="button" onclick="stepHms('inpCtH', 1, 999)">+</button>
+          </div>
+        </div>
+        <div class="hms-box">
+          <span class="hms-lbl">Dakika</span>
+          <div class="hms-ctrl">
+            <button class="step-btn" type="button" onclick="stepHms('inpCtM', -1, 59)">−</button>
+            <input id="inpCtM" class="hms-num" type="number" min="0" max="59" value="10" />
+            <button class="step-btn" type="button" onclick="stepHms('inpCtM', 1, 59)">+</button>
+          </div>
+        </div>
+        <div class="hms-box">
+          <span class="hms-lbl">Saniye</span>
+          <div class="hms-ctrl">
+            <button class="step-btn" type="button" onclick="stepHms('inpCtS', -5, 59)">−</button>
+            <input id="inpCtS" class="hms-num" type="number" min="0" max="59" value="0" />
+            <button class="step-btn" type="button" onclick="stepHms('inpCtS', 5, 59)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CUSTOM THEMED IMAGE PICKER (NO UGLY "DOSYA SEÇ"!) -->
+      <div class="file-zone">
+        <input id="inpCtImg" type="file" accept="image/*" style="display:none;" onchange="readCtImg(this)" />
+        <button class="file-pick-btn" type="button" onclick="$('inpCtImg').click()">🖼️ Görsel Seç</button>
+        <div class="file-meta">
+          <img id="ctImgPrev" class="file-thumb-mini hidden" alt="" />
+          <span id="ctImgName" class="file-name">İsteğe bağlı resim</span>
+          <button id="ctImgClear" class="btn danger hidden" type="button" style="padding:3px 6px;font-size:10px;" onclick="clearCtImg()">✕</button>
+        </div>
+      </div>
+
+      <button class="btn primary" style="width:100%;margin-bottom:9px;" onclick="addCustomTimer()">+ Yeni Sayaç Ekle</button>
+      <div id="ctList" style="font-size:11.5px;color:var(--muted);">Henüz özel sayaç eklenmedi.</div>
+    </div>
+  </section>
+
+  <!-- TAB 4: TEMA & AYARLAR -->
+  <section id="pane-settings" class="pane hidden">
+    <div class="card">
+      <div class="kicker">🎨 TEMA &amp; RENK STÜDYOSU</div>
+      <div class="grid3" style="margin-bottom:9px;">
+        <button class="btn" onclick="applyGaTheme('#4ef2c8','#98ffe6','#22d3ee','#050c10','#08141a')">🩵 Aqua Cam</button>
+        <button class="btn" onclick="applyGaTheme('#00e664','#6bffad','#06d6a0','#050907','#08130d')">🟢 Zümrüt</button>
+        <button class="btn" onclick="applyGaTheme('#ff6a00','#ffbe55','#ff8c1a','#070606','#110b08')">🟠 Turuncu</button>
+        <button class="btn" onclick="applyGaTheme('#a855f7','#e2b8ff','#c084fc','#07050f','#110a1e')">🟣 Neon Mor</button>
+        <button class="btn" onclick="applyGaTheme('#38bdf8','#bae6fd','#0ea5e9','#040912','#081424')">🔵 Buz Mavi</button>
+        <button class="btn" onclick="applyGaTheme('#f43f5e','#fda4af','#fb7185','#0c0507','#18080d')">🔴 Kızıl</button>
+      </div>
+      <div class="row">
+        <span>Özel Vurgu Rengi</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <input id="inpGaAccent" type="color" value="#4ef2c8" oninput="applyGaCustomColor(this.value)" style="width:38px;height:28px;border-radius:8px;border:1px solid var(--border-hi);background:none;cursor:pointer;" />
+          <button class="btn" onclick="resetGaTheme()">↺ Varsayılan</button>
+        </div>
+      </div>
+      <div class="row" style="margin-bottom:0;">
+        <span>Arka Plan Tonu</span>
+        <div style="display:flex;gap:5px;">
+          <button class="btn" onclick="applyGaBg('#050c10','#08141a')">Okyanus</button>
+          <button class="btn" onclick="applyGaBg('#070708','#111114')">Karbon</button>
+          <button class="btn" onclick="applyGaBg('#000000','#040404')">OLED</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="kicker">ℹ️ UYGULAMA BİLGİSİ</div>
+      <div style="font-size:11.5px;color:var(--sec);line-height:1.5;">
+        <strong>Meleven GameAssist v1.0</strong><br/>
+        Kompakt Fare Makro · F8 Seri Tık · LoL/CS2 Oto Kabul · Şifreli Süre &amp; Özel Sayaçlar.
+      </div>
+    </div>
+  </section>
+
+  <div id="statusMsg" class="status"></div>
+  </div>
+
+  <script>
+    const GA_THEME_KEY = "meleven_ga_theme_v1";
+    function hexToRgbStr(hex) {
+      const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex || "#4ef2c8");
+      return m ? `${parseInt(m[1],16)}, ${parseInt(m[2],16)}, ${parseInt(m[3],16)}` : "78, 242, 200";
+    }
+    function applyGaTheme(aqua, aqua2, cyan, bg, bg2, persist = true) {
+      const r = document.documentElement.style;
+      r.setProperty("--aqua", aqua);
+      r.setProperty("--aqua-2", aqua2 || aqua);
+      r.setProperty("--cyan", cyan || aqua);
+      r.setProperty("--accent-rgb", hexToRgbStr(aqua));
+      if (bg) r.setProperty("--bg", bg);
+      if (bg2) r.setProperty("--bg-2", bg2);
+      const tc = document.querySelector('meta[name="theme-color"]');
+      if (tc && bg) tc.setAttribute("content", bg);
+      if ($("inpGaAccent")) $("inpGaAccent").value = aqua;
+      if (persist) {
+        try { localStorage.setItem(GA_THEME_KEY, JSON.stringify({ aqua, aqua2: aqua2 || aqua, cyan: cyan || aqua, bg: bg || getComputedStyle(document.documentElement).getPropertyValue("--bg").trim(), bg2: bg2 || getComputedStyle(document.documentElement).getPropertyValue("--bg-2").trim() })); } catch {}
+        say("🎨 Tema güncellendi!");
+      }
+    }
+    function applyGaCustomColor(hex) {
+      const cur = JSON.parse(localStorage.getItem(GA_THEME_KEY) || "{}");
+      applyGaTheme(hex, hex, hex, cur.bg || "#050c10", cur.bg2 || "#08141a", true);
+    }
+    function applyGaBg(bg, bg2) {
+      const cur = JSON.parse(localStorage.getItem(GA_THEME_KEY) || "{}");
+      applyGaTheme(cur.aqua || "#4ef2c8", cur.aqua2 || "#98ffe6", cur.cyan || "#22d3ee", bg, bg2, true);
+    }
+    function resetGaTheme() {
+      applyGaTheme("#4ef2c8", "#98ffe6", "#22d3ee", "#050c10", "#08141a", true);
+    }
+    (function loadSavedGaTheme() {
+      try {
+        const t = JSON.parse(localStorage.getItem(GA_THEME_KEY) || "null");
+        if (t && t.aqua) applyGaTheme(t.aqua, t.aqua2, t.cyan, t.bg, t.bg2, false);
+      } catch {}
+    })();
+    let macros = [], macrosLoaded = false, pendingCtImg = "";
+    let autoDelaySec = 1.0;
+    const segState = { macTrig: "XButton1", macType: "KeySequence", ltAct: "lock", ctAct: "notify" };
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    const say = m => { $("statusMsg").textContent = m; };
+
+    function switchTab(k, btn) {
+      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".pane").forEach(p => p.classList.toggle("hidden", p.id !== "pane-" + k));
+    }
+    function pickSeg(key, btn) {
+      segState[key] = btn.dataset.v;
+      btn.parentElement.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      if (key === "macType") {
+        const ph = { KeySequence: "q,w,e", KeyboardShortcut: "Ctrl+C", RapidFireLeftClick: "Boş bırak", TypeText: "Yazılacak metin", MediaControl: "Mute / PlayPause" };
+        $("inpMacPayload").placeholder = ph[segState.macType] || "";
+      }
+    }
+    function stepDelay(delta) {
+      autoDelaySec = Math.max(0, Math.min(5, Math.round((autoDelaySec + delta) * 10) / 10));
+      $("lblDelay").textContent = `${autoDelaySec.toFixed(1)} sn`;
+      saveAuto();
+    }
+    function setLtMins(v) { $("inpLtMins").value = Math.max(1, Math.min(1440, v)); }
+    function stepLtMins(delta) { setLtMins(Number($("inpLtMins").value || 30) + delta); }
+    function stepHms(id, delta, maxVal) {
+      const cur = Number($(id).value || 0);
+      let next = cur + delta;
+      if (next < 0) next = maxVal;
+      if (next > maxVal) next = 0;
+      $(id).value = next;
+    }
+    function updateCpsLabel() {
+      const ms = Math.max(20, Number($("rngInterval").value || 55));
+      $("lblCps").textContent = `${Math.round(1000 / ms)} CPS (${ms} ms)`;
+    }
+    async function api(url, body) {
+      const r = await fetch(url, body ? { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) } : { cache: "no-store" });
+      return r.json();
+    }
+    async function saveRf() {
+      updateCpsLabel();
+      await api("/api/rapid-fire", {
+        enabled: $("chkRf").checked, hotkeyEnabled: $("chkRfHotkey").checked,
+        leftEnabled: $("chkRfLeft").checked, rightEnabled: $("chkRfRight").checked,
+        intervalMs: Number($("rngInterval").value),
+      });
+      say("⚡ Seri tıklama güncellendi (F8)");
+    }
+    async function toggleMacro(on) {
+      await api("/api/mouse/macros/toggle", { active: on });
+      say(on ? "🖱️ Makro motoru AÇIK" : "Makro motoru KAPALI");
+    }
+    function renderMacros() {
+      const box = $("macroList");
+      if (!macros.length) { box.innerHTML = "Henüz makro yok."; return; }
+      box.innerHTML = macros.map((m, i) => `
+        <div class="mac-item">
+          <div style="min-width:0;flex:1;">
+            <div style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(m.name)}</div>
+            <div style="font-size:10px;color:var(--aqua-2);">${esc(m.triggerButton)} → ${esc(m.payload || m.actionType)}</div>
+          </div>
+          <input type="checkbox" ${m.isEnabled ? "checked" : ""} onchange="toggleSingleMacro(${i}, this.checked)" />
+          <button class="btn danger" style="padding:4px 7px;" onclick="delMacro(${i})">✕</button>
+        </div>`).join("");
+    }
+    async function toggleSingleMacro(i, on) {
+      if (!macros[i]) return;
+      macros[i].isEnabled = on;
+      await api("/api/mouse/macros/save", { macros });
+      say(`${macros[i].name}: ${on ? "AÇIK" : "KAPALI"}`);
+    }
+    async function addMacro() {
+      const name = $("inpMacName").value.trim() || "Makro";
+      const actionType = segState.macType;
+      const payload = $("inpMacPayload").value.trim();
+      if (actionType !== "RapidFireLeftClick" && !payload) { say("Tuş yaz (örn: q,w,e)"); return; }
+      macros.push({ id: "m_" + Date.now(), name, isEnabled: true, triggerButton: segState.macTrig, actionType, payload, repeatCount: 3, delayMs: 35, suppressOriginalClick: true });
+      $("inpMacName").value = ""; $("inpMacPayload").value = "";
+      await api("/api/mouse/macros/save", { macros });
+      renderMacros(); say(`✓ "${name}" eklendi!`);
+    }
+    async function delMacro(i) {
+      macros.splice(i, 1);
+      await api("/api/mouse/macros/save", { macros });
+      renderMacros();
+    }
+    async function saveAuto() {
+      const r = await api("/api/game/auto-accept", {
+        enabled: $("chkAutoAll").checked, lolEnabled: $("chkAutoLol").checked,
+        cs2Enabled: $("chkAutoCs2").checked, delaySec: autoDelaySec,
+      });
+      say(r.enabled ? "🎮 Oto Kabul AÇIK!" : "Oto Kabul KAPALI");
+      poll();
+    }
+    async function startLockTimer() {
+      const mins = Math.max(1, Number($("inpLtMins").value || 30));
+      const r = await api("/api/timer/start", { seconds: mins * 60, action: segState.ltAct, password: $("inpLtPass").value });
+      if (!r.ok) { say(`⚠️ ${r.error || "Şifre gerekli!"}`); return; }
+      $("inpLtPass").value = "";
+      say(`✓ ${r.message || "Süre başlatıldı!"}`);
+      poll();
+    }
+    async function cancelLockTimer() {
+      const r = await api("/api/timer/cancel", { password: $("inpLtPass").value });
+      if (!r.ok) { say(`⚠️ ${r.error || "Hatalı şifre!"}`); return; }
+      $("inpLtPass").value = "";
+      say(`✓ ${r.message || "İptal edildi!"}`);
+      poll();
+    }
+    function readCtImg(inp) {
+      const f = inp.files && inp.files[0];
+      if (!f) { clearCtImg(); return; }
+      $("ctImgName").textContent = f.name;
+      const fr = new FileReader();
+      fr.onload = () => {
+        const im = new Image();
+        im.onload = () => {
+          const c = document.createElement("canvas");
+          c.width = 96; c.height = 96;
+          c.getContext("2d").drawImage(im, 0, 0, 96, 96);
+          pendingCtImg = c.toDataURL("image/jpeg", 0.8);
+          $("ctImgPrev").src = pendingCtImg;
+          $("ctImgPrev").classList.remove("hidden");
+          $("ctImgClear").classList.remove("hidden");
+        };
+        im.src = fr.result;
+      };
+      fr.readAsDataURL(f);
+    }
+    function clearCtImg() {
+      pendingCtImg = "";
+      $("inpCtImg").value = "";
+      $("ctImgName").textContent = "İsteğe bağlı resim";
+      $("ctImgPrev").classList.add("hidden");
+      $("ctImgClear").classList.add("hidden");
+    }
+    async function addCustomTimer() {
+      const r = await api("/api/custom-timers/save", {
+        name: $("inpCtName").value.trim() || "Sayaç",
+        hours: Number($("inpCtH").value || 0),
+        mins: Number($("inpCtM").value || 0),
+        secs: Number($("inpCtS").value || 0),
+        finishAction: segState.ctAct,
+        imageData: pendingCtImg,
+        autoStart: true,
+      });
+      if (!r.ok) { say(`⚠️ ${r.error}`); return; }
+      $("inpCtName").value = "";
+      clearCtImg();
+      say(`✓ ${r.message}`);
+      poll();
+    }
+    async function ctrlCt(id, action) {
+      await api("/api/custom-timers/control", { id, action });
+      poll();
+    }
+    function renderCustomTimers(list) {
+      const box = $("ctList");
+      if (!list || !list.length) { box.innerHTML = "Henüz özel sayaç eklenmedi."; return; }
+      box.innerHTML = list.map(t => `
+        <div class="ct-item">
+          ${t.imageData ? `<img class="ct-thumb" src="${t.imageData}" />` : `<div class="ct-thumb">${esc(t.emoji || "⏱")}</div>`}
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(t.name)}</div>
+            <div style="font-size:13px;font-weight:900;color:var(--aqua-2);font-variant-numeric:tabular-nums;">${esc(t.formatted)} <span style="font-size:10px;color:var(--muted);">${esc(t.finishActionLabel)}</span></div>
+          </div>
+          <button class="btn" style="padding:4px 8px;" onclick="ctrlCt('${esc(t.id)}','toggle')">${t.running ? "⏸" : "▶"}</button>
+          <button class="btn danger" style="padding:4px 7px;" onclick="ctrlCt('${esc(t.id)}','delete')">✕</button>
+        </div>`).join("");
+    }
+    async function poll() {
+      try {
+        const d = await api("/api/status");
+        if (d.rapidFire) {
+          $("chkRf").checked = !!d.rapidFire.enabled;
+          $("chkRfHotkey").checked = d.rapidFire.hotkeyEnabled !== false;
+          $("chkRfLeft").checked = d.rapidFire.leftEnabled !== false;
+          $("chkRfRight").checked = d.rapidFire.rightEnabled !== false;
+          if (document.activeElement !== $("rngInterval")) {
+            $("rngInterval").value = d.rapidFire.intervalMs || 55;
+            updateCpsLabel();
+          }
+        }
+        if (d.macro) $("chkMacroOn").checked = !!d.macro.active;
+        if (!macrosLoaded && d.profiles && d.profiles[0] && Array.isArray(d.profiles[0].macros)) {
+          macros = d.profiles[0].macros;
+          macrosLoaded = true;
+          renderMacros();
+        }
+        if (d.game) {
+          $("chkAutoAll").checked = !!d.game.enabled;
+          $("chkAutoLol").checked = d.game.lolEnabled !== false;
+          $("chkAutoCs2").checked = d.game.cs2Enabled !== false;
+          if (typeof d.game.delaySec === "number") {
+            autoDelaySec = d.game.delaySec;
+            $("lblDelay").textContent = `${autoDelaySec.toFixed(1)} sn`;
+          }
+          $("autoInfo").textContent = `${d.game.phaseLabel || "Beklemede"} · Kabul: ${d.game.acceptedCount || 0} (LoL: ${d.game.lolAccepted || 0}, CS2: ${d.game.cs2Accepted || 0})`;
+        }
+        if (d.lockTimer) {
+          $("ltClock").textContent = d.lockTimer.active ? d.lockTimer.formatted : "00:00";
+          $("ltLabel").textContent = d.lockTimer.active ? `🔒 Aktif: ${d.lockTimer.actionLabel} (Değişiklik için şifre gerekir)` : "Aktif zamanlayıcı yok";
+        }
+        if (d.customTimers) renderCustomTimers(d.customTimers.timers || []);
+        const live = d.lockTimer?.active ? `⏱ ${d.lockTimer.formatted}` : (d.game?.enabled ? "🎮 Oto Kabul" : (d.rapidFire?.enabled ? "⚡ Seri Tık" : "Hazır"));
+        $("livePill").textContent = live;
+      } catch {}
+    }
+    poll();
+    setInterval(poll, 1000);
+  </script>
+</body>
+</html>
