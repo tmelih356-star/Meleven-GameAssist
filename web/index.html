@@ -252,6 +252,27 @@
     .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
     .status { font-size: 11px; color: var(--aqua-2); min-height: 16px; text-align: center; font-weight: 700; padding: 4px 0; }
 
+    /* CENTERED PASSWORD MODAL */
+    .pw-modal-bg {
+      position: fixed; inset: 0; z-index: 200;
+      display: grid; place-items: center; padding: 18px;
+      background: rgba(2, 8, 12, 0.78); backdrop-filter: blur(10px);
+    }
+    .pw-modal {
+      width: 100%; max-width: 320px; padding: 16px; border-radius: 20px;
+      background: rgba(9, 21, 27, 0.96);
+      border: 1px solid var(--border-hi);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72), 0 0 28px rgba(var(--accent-rgb), 0.18);
+      animation: pwPop 0.16s ease-out;
+    }
+    @keyframes pwPop {
+      from { opacity: 0; transform: scale(0.93); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .pw-modal-title { font-size: 13.5px; font-weight: 900; color: var(--aqua-2); margin-bottom: 4px; text-align: center; }
+    .pw-modal-sub { font-size: 11px; color: var(--sec); margin-bottom: 11px; text-align: center; line-height: 1.4; }
+    .pw-modal-err { font-size: 11px; color: var(--danger); font-weight: 800; min-height: 16px; margin: 6px 0 8px; text-align: center; }
+
     ::-webkit-scrollbar { width: 5px; }
     ::-webkit-scrollbar-thumb { background: rgba(var(--accent-rgb), 0.28); border-radius: 999px; }
   </style>
@@ -352,16 +373,15 @@
         </div>
       </div>
 
-      <div class="grid4" style="margin-bottom:7px;">
+      <div class="grid4" style="margin-bottom:9px;">
         <button class="btn" onclick="setLtMins(15)">15 dk</button>
         <button class="btn" onclick="setLtMins(30)">30 dk</button>
         <button class="btn" onclick="setLtMins(60)">1 sa</button>
         <button class="btn" onclick="setLtMins(120)">2 sa</button>
       </div>
-      <input id="inpLtPass" class="inp" type="password" placeholder="Şifre (süre aktifken değişiklik / iptal için zorunlu)" style="margin-bottom:7px;" />
       <div class="grid2">
-        <button class="btn primary" onclick="startLockTimer()">▶ Başlat / Güncelle</button>
-        <button class="btn danger" onclick="cancelLockTimer()">■ Şifreyle İptal</button>
+        <button id="btnLtStart" class="btn primary" onclick="startLockTimer()">▶ Başlat</button>
+        <button class="btn danger" onclick="cancelLockTimer()">■ Kapat / İptal</button>
       </div>
     </div>
 
@@ -459,6 +479,20 @@
   <div id="statusMsg" class="status"></div>
   </div>
 
+  <!-- CENTERED PASSWORD PROMPT MODAL -->
+  <div id="pwModalBg" class="pw-modal-bg hidden" onclick="if(event.target===this)closePwModal()">
+    <div class="pw-modal">
+      <div id="pwModalTitle" class="pw-modal-title">🔒 Şifre Gerekli</div>
+      <div id="pwModalSub" class="pw-modal-sub">İşlemi onaylamak için şifreni gir.</div>
+      <input id="pwModalInp" class="inp" type="password" placeholder="Şifre..." style="text-align:center;font-size:14px;letter-spacing:2px;padding:10px;" onkeydown="if(event.key==='Enter')submitPwModal();if(event.key==='Escape')closePwModal();" />
+      <div id="pwModalErr" class="pw-modal-err"></div>
+      <div class="grid2">
+        <button class="btn" type="button" onclick="closePwModal()">Vazgeç</button>
+        <button id="pwModalOk" class="btn primary" type="button" onclick="submitPwModal()">✓ Onayla</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const GA_THEME_KEY = "meleven_ga_theme_v1";
     function hexToRgbStr(hex) {
@@ -500,6 +534,8 @@
     })();
     let macros = [], macrosLoaded = false, pendingCtImg = "";
     let autoDelaySec = 1.0;
+    let lockTimerActive = false;
+    let pendingPwTask = null;
     const segState = { macTrig: "XButton1", macType: "KeySequence", ltAct: "lock", ctAct: "notify" };
     const $ = id => document.getElementById(id);
     const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
@@ -596,20 +632,82 @@
       say(r.enabled ? "🎮 Oto Kabul AÇIK!" : "Oto Kabul KAPALI");
       poll();
     }
+    function openPwModal(title, sub, onSubmit) {
+      pendingPwTask = onSubmit;
+      $("pwModalTitle").textContent = title;
+      $("pwModalSub").textContent = sub;
+      $("pwModalErr").textContent = "";
+      $("pwModalInp").value = "";
+      $("pwModalBg").classList.remove("hidden");
+      setTimeout(() => $("pwModalInp")?.focus(), 40);
+    }
+    function closePwModal() {
+      pendingPwTask = null;
+      $("pwModalInp").value = "";
+      $("pwModalErr").textContent = "";
+      $("pwModalBg").classList.add("hidden");
+    }
+    async function submitPwModal() {
+      const pw = $("pwModalInp").value.trim();
+      if (!pw) {
+        $("pwModalErr").textContent = "Şifre boş bırakılamaz!";
+        $("pwModalInp").focus();
+        return;
+      }
+      if (!pendingPwTask) return;
+      $("pwModalOk").disabled = true;
+      try {
+        const res = await pendingPwTask(pw);
+        if (res && res.ok) {
+          closePwModal();
+          say(`✓ ${res.message || "İşlem tamamlandı!"}`);
+          poll();
+        } else {
+          $("pwModalErr").textContent = (res && res.error) || "Hatalı şifre!";
+          $("pwModalInp").value = "";
+          $("pwModalInp").focus();
+        }
+      } catch {
+        $("pwModalErr").textContent = "Bağlantı hatası!";
+      } finally {
+        $("pwModalOk").disabled = false;
+      }
+    }
     async function startLockTimer() {
       const mins = Math.max(1, Number($("inpLtMins").value || 30));
-      const r = await api("/api/timer/start", { seconds: mins * 60, action: segState.ltAct, password: $("inpLtPass").value });
-      if (!r.ok) { say(`⚠️ ${r.error || "Şifre gerekli!"}`); return; }
-      $("inpLtPass").value = "";
+      const actLabel = segState.ltAct === "shutdown" ? "PC Kapatma" : "Ekran Kilidi";
+      if (lockTimerActive) {
+        openPwModal(
+          "🔒 Süreyi Değiştir",
+          `Aktif sayacı ${mins} dk (${actLabel}) olarak güncellemek için şifreni gir:`,
+          pw => api("/api/timer/start", { seconds: mins * 60, action: segState.ltAct, password: pw })
+        );
+        return;
+      }
+      const r = await api("/api/timer/start", { seconds: mins * 60, action: segState.ltAct, password: "" });
+      if (!r.ok && r.requirePassword) {
+        lockTimerActive = true;
+        openPwModal(
+          "🔒 Süreyi Değiştir",
+          `Aktif sayacı ${mins} dk (${actLabel}) olarak güncellemek için şifreni gir:`,
+          pw => api("/api/timer/start", { seconds: mins * 60, action: segState.ltAct, password: pw })
+        );
+        return;
+      }
+      if (!r.ok) { say(`⚠️ ${r.error || "Başlatılamadı!"}`); return; }
       say(`✓ ${r.message || "Süre başlatıldı!"}`);
       poll();
     }
     async function cancelLockTimer() {
-      const r = await api("/api/timer/cancel", { password: $("inpLtPass").value });
-      if (!r.ok) { say(`⚠️ ${r.error || "Hatalı şifre!"}`); return; }
-      $("inpLtPass").value = "";
-      say(`✓ ${r.message || "İptal edildi!"}`);
-      poll();
+      if (!lockTimerActive) {
+        say("Aktif süre yok.");
+        return;
+      }
+      openPwModal(
+        "🔒 Süreyi Kapat / İptal Et",
+        "Aktif sayacı durdurmak için şifreni gir:",
+        pw => api("/api/timer/cancel", { password: pw })
+      );
     }
     function readCtImg(inp) {
       const f = inp.files && inp.files[0];
@@ -702,8 +800,10 @@
           $("autoInfo").textContent = `${d.game.phaseLabel || "Beklemede"} · Kabul: ${d.game.acceptedCount || 0} (LoL: ${d.game.lolAccepted || 0}, CS2: ${d.game.cs2Accepted || 0})`;
         }
         if (d.lockTimer) {
-          $("ltClock").textContent = d.lockTimer.active ? d.lockTimer.formatted : "00:00";
-          $("ltLabel").textContent = d.lockTimer.active ? `🔒 Aktif: ${d.lockTimer.actionLabel} (Değişiklik için şifre gerekir)` : "Aktif zamanlayıcı yok";
+          lockTimerActive = !!d.lockTimer.active;
+          $("ltClock").textContent = lockTimerActive ? d.lockTimer.formatted : "00:00";
+          $("ltLabel").textContent = lockTimerActive ? `🔒 Aktif: ${d.lockTimer.actionLabel} (Değiştirmek veya kapatmak için şifre gerekir)` : "Aktif zamanlayıcı yok";
+          if ($("btnLtStart")) $("btnLtStart").textContent = lockTimerActive ? "✎ Süreyi Değiştir" : "▶ Başlat";
         }
         if (d.customTimers) renderCustomTimers(d.customTimers.timers || []);
         const live = d.lockTimer?.active ? `⏱ ${d.lockTimer.formatted}` : (d.game?.enabled ? "🎮 Oto Kabul" : (d.rapidFire?.enabled ? "⚡ Seri Tık" : "Hazır"));
