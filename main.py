@@ -220,7 +220,8 @@ def main() -> None:
     CUSTOM_TIMERS.start_service()
 
     server = ReusableServer(("127.0.0.1", PORT), Handler)
-    threading.Timer(0.2, _open_window, args=(url,)).start()
+    if "--no-browser" not in sys.argv:
+        threading.Timer(0.2, _open_window, args=(url,)).start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:
